@@ -482,6 +482,12 @@ if "latest_analysis" not in st.session_state:
     st.session_state.latest_analysis = None
 
 
+def start_new_scan():
+    """Clear both the previous result and the message input."""
+    st.session_state.latest_analysis = None
+    st.session_state.message_input = ""
+
+
 # =========================================================
 # RULE-BASED SCAM DETECTION (ORIGINAL PROJECT LOGIC)
 # =========================================================
@@ -999,9 +1005,11 @@ elif page == "Analyze Message":
         st.write("")
         reset_col, download_col = st.columns(2)
         with reset_col:
-            if st.button("🧹  Start a new scan", use_container_width=True):
-                st.session_state.latest_analysis = None
-                st.rerun()
+            st.button(
+                "🧹  Start a new scan",
+                use_container_width=True,
+                on_click=start_new_scan,
+            )
         with download_col:
             report_text = "ScamShield report\nRisk: {}\nScore: {}/100\nDate: {}\nIndicators: {}".format(result["risk"], result["score"], result.get("date", ""), "; ".join(result.get("indicators", [])))
             st.download_button("⬇️  Download scan summary", data=report_text, file_name="scamshield_scan_report.txt", mime="text/plain", use_container_width=True)
